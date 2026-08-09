@@ -236,7 +236,7 @@ I know your goal:
 
 * ✅ Become a **Backend Engineer**, not just a ".NET developer".
 * ✅ Continue using **C#** as your primary language.
-* ✅ Target **₹40–80 LPA** backend roles.
+* ✅ Target **₹ best LPA** backend roles.
 * ✅ Understand how things work under the hood, not just memorize APIs.
 
 From your recent questions, I've also noticed that you're enjoying learning *why* C# works, not just *how* to use it. That's a good sign.

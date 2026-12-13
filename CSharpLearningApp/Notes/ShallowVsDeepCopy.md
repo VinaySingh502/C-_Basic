@@ -227,94 +227,77 @@ public class Program
 using System;
 using System.Collections.Generic;
 
-namespace CSharpLearningApp;
-
-public class Account
+namespace CSharpLearningApp
 {
-    public required string AccountNumber { get; set; }
-    public double Balance { get; set; }
-}
-
-public class Transaction
-{
-    public required string Description { get; set; }
-    public double Amount { get; set; }
-}
-
-public class BankCustomer
-{
-    public required string CustomerName { get; set; }
-    public required Account MainAccount { get; set; }
-    public List<Transaction> Transactions { get; set; } = new();
-}
-
-// Program.cs:
-public class BankApp
-{
-    public static void Main()
+    public class Account
     {
-        BankCustomer c1 = new()
+        public required string AccountNumber { get; set; }
+        public double Balance { get; set; }
+    }
+
+    public class Transaction
+    {
+        public required string Description { get; set; }
+        public double Amount { get; set; }
+    }
+
+    public class BankCustomer
+    {
+        public required string CustomerName { get; set; }
+        public required Account MainAccount { get; set; }
+        public List<Transaction> Transactions { get; set; } = new();
+    }
+
+    public class BankApp
+    {
+        public static void Main()
         {
-            CustomerName = "Vinay",
-            MainAccount = new Account { AccountNumber = "ACC101", Balance = 50000 },
-            Transactions = new List<Transaction>
+            BankCustomer c1 = new()
             {
-                new Transaction { Description = "Salary", Amount = 50000 },
-                new Transaction { Description = "Rent", Amount = -10000 }
+                CustomerName = "Vinay",
+                MainAccount = new Account { AccountNumber = "ACC101", Balance = 50000 },
+                Transactions = new List<Transaction>
+                {
+                    new Transaction { Description = "Salary", Amount = 50000 },
+                    new Transaction { Description = "Rent", Amount = -10000 }
+                }
+            };
+
+            // 1. SHALLOW COPY (Joint Account — Inner & List Shared)
+            BankCustomer cShallow = new()
+            {
+                CustomerName = c1.CustomerName,
+                MainAccount = c1.MainAccount,
+                Transactions = c1.Transactions
+            };
+
+            cShallow.MainAccount.Balance = 0;
+            cShallow.Transactions.Add(new Transaction { Description = "Shopping", Amount = -5000 });
+
+            Console.WriteLine($"{c1.MainAccount.Balance},{c1.Transactions.Count},{cShallow.MainAccount.Balance} , {cShallow.Transactions.Count}");
+            //-------------------------------------------------------------------------------------------------
+            // 2. DEEP COPY (Independent Account — O + I + C all 'new')
+            BankCustomer cDeep = new()
+            {
+                CustomerName = c1.CustomerName,
+                MainAccount = new Account { AccountNumber = c1.MainAccount.AccountNumber, Balance = c1.MainAccount.Balance },
+                Transactions = new List<Transaction>()
+            };
+
+            foreach (var item in c1.Transactions)
+            {
+                cDeep.Transactions.Add(new Transaction { Description = item.Description, Amount = item.Amount });
             }
-        };
 
-        // =========================================================
-        // 1. SHALLOW COPY (Joint Account — Inner & List Shared!)
-        // =========================================================
-        BankCustomer cShallow = new()
-        {
-            CustomerName = c1.CustomerName,
-            MainAccount = c1.MainAccount,     // ❌ Shared! (no 'new Account')
-            Transactions = c1.Transactions    // ❌ Shared! (no 'new List')
-        };
+            cDeep.MainAccount.Balance = 99999;
+            cDeep.Transactions[0].Amount = 9999;
+            cDeep.Transactions[0].Description = "Bonus";
 
-        cShallow.MainAccount.Balance = 0; // ⚠️ Also changes c1.MainAccount.Balance to 0!
-        cShallow.Transactions.Add(new Transaction { Description = "Shopping", Amount = -5000 }); // ⚠️ c1 Count becomes 3!
+            cDeep.Transactions.Add(new Transaction { Description = "gift", Amount = 2000 });
 
-        Console.WriteLine($"Shallow -> c1 Balance={c1.MainAccount.Balance}, Count={c1.Transactions.Count}");
-        Console.WriteLine($"Shallow -> cShallow Balance={cShallow.MainAccount.Balance}, Count={cShallow.Transactions.Count}");
-
-        // Reset c1 Balance before testing Deep Copy
-        c1.MainAccount.Balance = 50000;
-
-        // =========================================================
-        // 2. DEEP COPY (Independent Account — O + I + C all 'new'!)
-        // =========================================================
-        BankCustomer cDeep = new() // ✅ O: new Outer (BankCustomer)
-        {
-            CustomerName = c1.CustomerName,
-            MainAccount = new Account // ✅ I: new Inner (Account)
-            {
-                AccountNumber = c1.MainAccount.AccountNumber,
-                Balance = c1.MainAccount.Balance
-            },
-            Transactions = new List<Transaction>() // ✅ C: new Collection (List)
-        };
-
-        // ✅ C (Part 2): Loop c1.Transactions and bring values into cDeep with 'new Transaction'
-        foreach (var item in c1.Transactions)
-        {
-            cDeep.Transactions.Add(new Transaction
-            {
-                Description = item.Description,
-                Amount = item.Amount
-            });
+            Console.WriteLine($"c1:    Balance={c1.MainAccount.Balance}, Count={c1.Transactions.Count}, [0]={c1.Transactions[0].Description}");
+            Console.WriteLine($"cDeep: Balance={cDeep.MainAccount.Balance}, Count={cDeep.Transactions.Count}, [0]={cDeep.Transactions[0].Description}");
         }
-
-        // Modify cDeep — c1 stays 100% safe!
-        cDeep.MainAccount.Balance = 99999;
-        cDeep.Transactions[0].Description = "Bonus";
-        cDeep.Transactions[0].Amount = 9999;
-        cDeep.Transactions.Add(new Transaction { Description = "Gift", Amount = 2000 });
-
-        Console.WriteLine($"\nDeep -> c1    Balance={c1.MainAccount.Balance}, Count={c1.Transactions.Count}, [0]={c1.Transactions[0].Description}");
-        Console.WriteLine($"Deep -> cDeep Balance={cDeep.MainAccount.Balance}, Count={cDeep.Transactions.Count}, [0]={cDeep.Transactions[0].Description}");
     }
 }
 ```

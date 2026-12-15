@@ -20,6 +20,30 @@
 
 ---
 
+# Simple Difference
+
+## For a single object
+
+    Transactions = new Transactions
+    {
+        Description = "salary",
+        Amount = 50000
+    };
+
+## For a list of objects
+
+    Transactions = new List<Transaction>
+                {
+                    new Transaction { Description = "Salary", Amount = 50000 },
+                    new Transaction { Description = "Rent", Amount = -10000 }
+                }
+
+## Remember this rule
+
+- `new Deposit { }` creates one Deposit object.
+- `new List<Deposit> { }` creates a list containing Deposit objects.
+- That's why you need `new Deposit` inside the list.
+
 ### 💻 Full Code Example (Bank Account — Shallow vs Deep Copy):
 ```csharp
 using System;
